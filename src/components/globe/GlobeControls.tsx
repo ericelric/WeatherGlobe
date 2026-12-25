@@ -5,7 +5,7 @@ import { MathUtils, Spherical } from "three";
 import { latLonToVec3 } from "@/lib/geo";
 
 export const FIELD_OF_VIEW = 35;
-export const MIN_DISTANCE = 1.6;
+export const MIN_DISTANCE = 1.3;
 const SMOOTH_TIME = 0.25;
 const FLIGHT_SMOOTH_TIME = 0.55;
 const START_LATITUDE = 22;
