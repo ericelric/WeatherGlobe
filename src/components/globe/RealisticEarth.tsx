@@ -2,6 +2,7 @@ import { Stars } from "@react-three/drei";
 import { useLoader } from "@react-three/fiber";
 import { useMemo } from "react";
 import { AdditiveBlending, BackSide, SRGBColorSpace, Texture, TextureLoader, Vector3 } from "three";
+import { EARTH_IMAGES } from "@/lib/earthImages";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { EarthTiles } from "./EarthTiles";
 import { atmosphereFragment, realisticFragment, surfaceVertex } from "./shaders";
@@ -27,11 +28,8 @@ class EarthTextureLoader extends TextureLoader {
 }
 
 export function RealisticEarth({ sun }: { sun: Vector3 }) {
-  const size = useMediaQuery("(max-width: 768px)") ? "2k" : "4k";
-  const [day, night] = useLoader(EarthTextureLoader, [
-    `/textures/earth-day-${size}.jpg`,
-    `/textures/earth-night-${size}.jpg`,
-  ]);
+  const size = useMediaQuery(EARTH_IMAGES.smallScreen) ? "small" : "large";
+  const [day, night] = useLoader(EarthTextureLoader, EARTH_IMAGES[size]);
 
   const surfaceUniforms = useMemo(
     () => ({

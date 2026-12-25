@@ -2,6 +2,8 @@
 
 Current weather around the world on an interactive 3D globe. Built with Next.js and React Three Fiber.
 
+Live at [weatherglobe.vercel.app](https://weatherglobe.vercel.app).
+
 ```bash
 npm install
 npm run data   # download current weather layers (covers about 24 hours)
