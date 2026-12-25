@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
+import Link from "next/link";
 import { useCallback, useMemo, useRef, useState } from "react";
 import icon from "@/app/icon.svg";
 import { formatCoordinates } from "@/lib/geo";
@@ -160,6 +161,15 @@ export function WeatherGlobe() {
       </header>
       <p className="over-globe under-sheet pointer-events-none absolute bottom-[calc(var(--dock)+3.625rem)] left-4 text-xs sm:bottom-6 sm:left-6">
         {CREDITS[shownStyle]}
+        <span aria-hidden="true"> · </span>
+        {/* In a new tab, so the globe keeps its place and layers. The invisible edge makes it easier to tap. */}
+        <Link
+          href="/privacy"
+          target="_blank"
+          className="focus-ring pointer-events-auto relative underline underline-offset-2 before:absolute before:-inset-x-2 before:-inset-y-3"
+        >
+          Privacy
+        </Link>
       </p>
       <Legends
         layers={layers}
