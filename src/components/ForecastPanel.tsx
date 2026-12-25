@@ -82,7 +82,7 @@ export function ForecastPanel({
       aria-label={texts.weatherFor(shown.title)}
       className={`panel absolute inset-x-0 bottom-0 flex max-h-[calc(100dvh-10rem)] min-h-(--peek) flex-col rounded-t-2xl max-sm:transition-[translate] max-sm:duration-300 max-sm:ease-out max-sm:motion-reduce:transition-none max-sm:starting:translate-y-full sm:inset-x-auto sm:top-20 sm:bottom-auto sm:left-6 sm:block sm:max-h-[calc(100dvh-9rem)] sm:min-h-0 sm:w-88 sm:overflow-y-auto sm:overscroll-contain sm:rounded-2xl ${expanded ? "" : "max-sm:translate-y-[calc(100%-var(--peek))]"}`}
     >
-      <div {...sheetHandlers} className="shrink-0 px-5 pt-5 max-sm:h-(--peek) max-sm:touch-none max-sm:select-none">
+      <div {...sheetHandlers} className="shrink-0 px-5 pt-5 max-[18rem]:px-4 max-sm:h-(--peek) max-sm:touch-none max-sm:select-none">
         <button
           type="button"
           aria-label={texts.fullForecast}
@@ -133,7 +133,7 @@ export function ForecastPanel({
         ref={detailsRef}
         // Below the edge of the screen while the sheet is small.
         inert={isPhone && !expanded}
-        className="px-5 pb-5 max-sm:min-h-0 max-sm:overflow-y-auto max-sm:overscroll-contain"
+        className="px-5 pb-5 max-[18rem]:px-4 max-sm:min-h-0 max-sm:overflow-y-auto max-sm:overscroll-contain"
       >
         {shown.forecast && (
           <div className={dimming}>
@@ -152,8 +152,11 @@ export function ForecastPanel({
   );
 }
 
-/** Shared, so the weather text starts on the same line as the values below. The first column fits "−33°C". */
-const COLUMNS = "grid grid-cols-[11.25rem_minmax(0,1fr)] max-[359px]:grid-cols-[8.75rem_minmax(0,1fr)]";
+/**
+ * Shared, so the weather text starts on the same line as the values below. The first column fits "−33°C".
+ * Below 18rem are phones with a very large text size.
+ */
+const COLUMNS = "grid grid-cols-[11.25rem_minmax(0,1fr)] max-[22.5rem]:grid-cols-[8.75rem_minmax(0,1fr)] max-[18rem]:grid-cols-[8.25rem_minmax(0,1fr)]";
 
 type CurrentWeatherProps = Pick<Props, "units" | "onUnitsChange"> & { forecast: Forecast };
 
@@ -162,14 +165,14 @@ function CurrentWeather({ forecast, units, onUnitsChange }: CurrentWeatherProps)
   const { label, condition } = describeWeather(forecast.code, texts);
   return (
     <div className={`${COLUMNS} mt-3 min-h-14 items-center`}>
-      <div className="flex items-center gap-3 max-[359px]:gap-2">
-        <WeatherIcon condition={condition} isDay={forecast.isDay} className="size-12 shrink-0 max-[359px]:size-10" />
+      <div className="flex items-center gap-3 max-[22.5rem]:gap-2">
+        <WeatherIcon condition={condition} isDay={forecast.isDay} className="size-12 shrink-0 max-[22.5rem]:size-10 max-[18rem]:size-8" />
         {/* Also the switch between °C and °F, without looking like a button. */}
         <button
           type="button"
           data-sheet-action
           onClick={() => onUnitsChange(otherUnits(units))}
-          className="focus-ring shrink-0 cursor-pointer rounded-lg text-5xl font-light tracking-tight tabular-nums max-[359px]:text-4xl"
+          className="focus-ring shrink-0 cursor-pointer rounded-lg text-5xl font-light tracking-tight tabular-nums max-[22.5rem]:text-4xl"
         >
           {formatTemperature(forecast.temperature, units).replace("°", "")}
           {/* Raised by the height of its capitals, so its top lines up with the digits. */}
@@ -229,7 +232,7 @@ function WeekForecast({ days, units }: { days: DayForecast[]; units: Units }) {
           return (
             <li
               key={day.date}
-              className="grid grid-cols-[3rem_1.5rem_3.25rem_2.25rem_1fr_2.25rem] items-center gap-x-2 py-1 text-sm tabular-nums"
+              className="grid grid-cols-[3rem_1.5rem_3.25rem_2.25rem_1fr_2.25rem] items-center gap-x-2 py-1 max-[18rem]:grid-cols-[3rem_1.5rem_3.25rem_1fr_2.25rem] text-sm tabular-nums"
             >
               <span>{index === 0 ? texts.today : weekday(day.date, language)}</span>
               <span title={label}>
@@ -250,7 +253,7 @@ function WeekForecast({ days, units }: { days: DayForecast[]; units: Units }) {
                 <span className="sr-only">{texts.low} </span>
                 {formatTemperature(day.low, units)}
               </span>
-              <span className="relative h-1.5 rounded-full bg-(--panel-border)" aria-hidden="true">
+              <span className="relative h-1.5 rounded-full bg-(--panel-border) max-[18rem]:hidden" aria-hidden="true">
                 <span
                   className="absolute inset-y-0 min-w-1.5 rounded-full bg-(--accent)"
                   style={{

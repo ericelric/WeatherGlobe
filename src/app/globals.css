@@ -98,13 +98,13 @@ html:has([data-globe="minimal"]) {
 
 /* Keeps text readable when bright land is zoomed in behind it. */
 @utility over-globe {
-  text-shadow: 0 0 3px var(--ground), 0 0 10px var(--ground);
+  text-shadow: 0 0 0.1875rem var(--ground), 0 0 0.625rem var(--ground);
 }
 
 @utility panel {
   background: var(--panel);
   border: 1px solid var(--panel-border);
-  backdrop-filter: blur(16px);
+  backdrop-filter: blur(1rem);
 }
 
 /* On phones the forecast sheet slides over these. They stay visible until it has arrived. */

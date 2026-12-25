@@ -133,7 +133,7 @@ export function WeatherGlobe() {
           <div className="group sm:relative sm:isolate sm:flex sm:h-11.5 sm:items-center">
             <h1 className="flex shrink-0 items-center gap-2 font-title text-[1.03125rem] font-bold whitespace-nowrap max-sm:over-globe sm:w-1/2 sm:pl-3.5">
               <Image src={icon} alt="" className="size-6.5" />
-              <span className="max-[359px]:sr-only">Weather Globe</span>
+              <span className="max-[22.5rem]:sr-only">Weather Globe</span>
             </h1>
             <div className="absolute left-1/2 h-5 w-px -translate-x-1/2 bg-(--panel-border) max-sm:hidden" />
             {/* Not positioned on wide screens, so its background and results span the whole bar. */}

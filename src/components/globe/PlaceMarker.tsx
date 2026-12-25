@@ -3,8 +3,9 @@ import { useEffect, useMemo, useRef } from "react";
 import { CanvasTexture, MathUtils, type PerspectiveCamera, type Sprite, SRGBColorSpace, Vector3 } from "three";
 import { latLonToVec3 } from "@/lib/geo";
 import type { Place } from "@/lib/places";
+import { remInPixels } from "@/lib/rem";
 
-/** Size of the picture in pixels on screen, with room for the shadow around the pin. */
+/** Size of the picture in sixteenths of a rem, with room for the shadow around the pin. */
 const WIDTH = 34;
 const HEIGHT = 42;
 const TIP = { x: WIDTH / 2, y: 37 };
@@ -26,12 +27,12 @@ export function PlaceMarker({ place }: { place: Place }) {
     if (sprite.current) sprite.current.visible = position.dot(camera.position) > 1;
   });
 
-  const pixel = (2 * Math.tan(MathUtils.degToRad(fieldOfView / 2))) / viewHeight;
+  const unit = ((2 * Math.tan(MathUtils.degToRad(fieldOfView / 2))) / viewHeight) * (remInPixels() / 16);
   return (
     <sprite
       ref={sprite}
       position={position}
-      scale={[WIDTH * pixel, HEIGHT * pixel, 1]}
+      scale={[WIDTH * unit, HEIGHT * unit, 1]}
       center={[TIP.x / WIDTH, 1 - TIP.y / HEIGHT]}
       renderOrder={6}
     >

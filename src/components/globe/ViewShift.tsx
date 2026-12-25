@@ -1,19 +1,21 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import { MathUtils } from "three";
+import { remInPixels } from "@/lib/rem";
 
 /** The forecast on phones: closed, small, or pulled up. */
 export type Sheet = "closed" | "peek" | "full";
 
-/** These follow the panel sizes in WeatherGlobe and ForecastPanel. */
-const WIDE_LAYOUT = 640;
-const PANEL_WIDTH = 376;
-const PHONE_HEADER = 70;
-const PEEK_HEIGHT = 160;
-const FULL_HEIGHT = 625;
+/** In rem. These follow the panel sizes in WeatherGlobe and ForecastPanel. */
+const WIDE_LAYOUT = 40;
+const PANEL_WIDTH = 23.5;
+const PHONE_HEADER = 4.375;
+const PEEK_HEIGHT = 10;
+const FULL_HEIGHT = 39;
 /** A pulled up sheet always leaves this much of the globe and the header free. */
-const FULL_MARGIN = 160;
+const FULL_MARGIN = 10;
 
+/** How far to move the globe. All sizes are in rem. */
 function targetShift(width: number, height: number, sheet: Sheet) {
   if (sheet === "closed") return { x: 0, y: 0 };
   if (width >= WIDE_LAYOUT) return { x: -PANEL_WIDTH / 2, y: 0 };
@@ -32,7 +34,10 @@ export function ViewShift({ sheet, animate }: { sheet: Sheet; animate: boolean }
 
   useFrame(({ camera }, delta) => {
     if (!("setViewOffset" in camera)) return;
-    const target = targetShift(width, height, sheet);
+    const rem = remInPixels();
+    const target = targetShift(width / rem, height / rem, sheet);
+    target.x *= rem;
+    target.y *= rem;
     const current = shift.current;
     const step = Math.min(delta, 0.05);
     current.x = animate ? MathUtils.damp(current.x, target.x, 7, step) : target.x;
