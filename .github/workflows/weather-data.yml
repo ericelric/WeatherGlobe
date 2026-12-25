@@ -1,0 +1,32 @@
+name: Update weather data
+
+on:
+  schedule:
+    # NOAA runs start at 00, 06, 12 and 18 UTC and are uploaded about 3 h 40 min later.
+    - cron: "17 4,10,16,22 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weather-data
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Build weather files
+        run: node scripts/weather-data/run.ts "$RUNNER_TEMP/weather"
+      # Replaces the data branch each time, so the repository doesn't grow.
+      - name: Publish to the data branch
+        env:
+          REMOTE: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+        run: scripts/weather-data/publish.sh "$RUNNER_TEMP/weather" "$REMOTE"

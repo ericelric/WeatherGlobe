@@ -1,0 +1,173 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist);
+  --font-title: var(--font-play);
+}
+
+/* Enough room to keep the layers panel open next to the legend and the zoom buttons. */
+@custom-variant roomy {
+  @media (width >= 40rem) and (height >= 37.5rem) {
+    @slot;
+  }
+}
+
+/* Phones, also when held sideways. */
+@custom-variant phone {
+  @media (width < 40rem), (pointer: coarse) and (height < 37.5rem) {
+    @slot;
+  }
+}
+
+/* Pulling down on the globe or the forecast must not reload the page. */
+html {
+  overscroll-behavior: none;
+}
+
+/* Registered as colors, so they can fade when the globe style changes. */
+@property --ground {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --panel {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --muted {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --panel-border {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+/*
+ * All blues are #1a5cb0 from the logo, or a lighter tint of it on dark backgrounds. Text needs a
+ * contrast of 4.5 and controls one of 3, also when the brightest or darkest globe shows through a panel.
+ */
+[data-globe] {
+  transition: 500ms ease-in-out;
+  transition-property: --ground, --ink, --panel, --muted, --accent, --panel-border;
+  --ground: #02040a;
+  --ink: #f2f5f8;
+  --switch-off: 42%;
+  --panel: rgb(12 18 27 / 0.81);
+  --muted: #a9b6c4;
+  --accent: #4489e2;
+  --panel-border: rgb(255 255 255 / 0.14);
+}
+
+[data-globe="minimal"] {
+  --ground: #eef1f3;
+  --ink: #1d2830;
+  --switch-off: 54%;
+  --panel: rgb(255 255 255 / 0.87);
+  --muted: #52626e;
+  --accent: #1a5cb0;
+  --panel-border: rgb(29 40 48 / 0.16);
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-globe="minimal"] {
+    --ground: #11161b;
+    --ink: #e6ecf0;
+    --switch-off: 42%;
+    --panel: rgb(24 32 39 / 0.87);
+    --muted: #a5b4bf;
+    --accent: #4489e2;
+    --panel-border: rgb(255 255 255 / 0.14);
+  }
+}
+
+/* Keeps text readable when bright land is zoomed in behind it. */
+@utility over-globe {
+  text-shadow: 0 0 3px var(--ground), 0 0 10px var(--ground);
+}
+
+@utility panel {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  backdrop-filter: blur(16px);
+}
+
+/* On phones the forecast sheet slides over these. They stay visible until it has arrived. */
+@utility under-sheet {
+  transition: visibility 300ms;
+
+  @variant max-sm {
+    [data-sheet="full"] & {
+      visibility: hidden;
+    }
+  }
+}
+
+@utility focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    /* Separates the outline from whatever part of the globe is behind it. */
+    box-shadow: 0 0 0 2px var(--ground);
+  }
+}
+
+@utility panel-button {
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 1.25rem;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--panel-border);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -3px;
+  }
+}
+
+@utility switch {
+  appearance: none;
+  position: relative;
+  width: 2.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) var(--switch-off), transparent);
+  cursor: pointer;
+  transition: background 150ms;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0.1875rem;
+    left: 0.1875rem;
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 999px;
+    background: white;
+    transition: translate 150ms;
+  }
+
+  &:checked {
+    background: var(--accent);
+  }
+
+  &:checked::before {
+    translate: 1rem 0;
+  }
+}
