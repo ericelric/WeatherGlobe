@@ -1,4 +1,3 @@
-import type { CameraControls } from "@react-three/drei";
 import { Canvas, type ThreeEvent } from "@react-three/fiber";
 import { type KeyboardEvent, lazy, Suspense, useEffect, useMemo, useRef } from "react";
 import { Vector3 } from "three";
@@ -10,6 +9,7 @@ import { useLanguage } from "../LanguageProvider";
 import type { Layers } from "../LayerPanel";
 import type { GlobeStyle } from "../StyleSwitch";
 import { Clouds } from "./Clouds";
+import type { GlobeCamera } from "./GlobeCamera";
 import { FIELD_OF_VIEW, flyTo, GlobeControls, targetDistance, zoomTo } from "./GlobeControls";
 import { PlaceMarker } from "./PlaceMarker";
 import { Precipitation } from "./Precipitation";
@@ -61,7 +61,7 @@ export default function GlobeScene({
 }: Props) {
   const { texts } = useLanguage();
   const sun = useMemo(() => sunDirection(time), [time]);
-  const controlsRef = useRef<CameraControls | null>(null);
+  const controlsRef = useRef<GlobeCamera | null>(null);
   const { drawnStyle, threeRef, coverRef, onDrawn } = useStyleFade(globeStyle, onStyleShown);
   const animate = !useMediaQuery("(prefers-reduced-motion: reduce)");
 
@@ -70,6 +70,7 @@ export default function GlobeScene({
     void flyTo(controlsRef.current, place, {
       animate,
       maxDistance: place.name ? NAMED_PLACE_DISTANCE : undefined,
+      straighten: place.name !== undefined,
     });
   }, [place, animate]);
 
@@ -126,7 +127,7 @@ export default function GlobeScene({
             threeRef.current = state;
           }}
         >
-          <GlobeControls controlsRef={controlsRef} />
+          <GlobeControls controlsRef={controlsRef} animate={animate} />
           <ViewShift sheet={sheet} animate={animate} />
           <mesh onClick={pick}>
             <sphereGeometry args={[1, 64, 48]} />

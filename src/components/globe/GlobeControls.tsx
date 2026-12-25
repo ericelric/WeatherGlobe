@@ -3,6 +3,8 @@ import { useThree } from "@react-three/fiber";
 import { type RefObject, useCallback, useEffect, useRef } from "react";
 import { MathUtils, Spherical } from "three";
 import { latLonToVec3 } from "@/lib/geo";
+import { GlobeCamera } from "./GlobeCamera";
+import { useTwoFingerTurn } from "./useTwoFingerTurn";
 
 export const FIELD_OF_VIEW = 35;
 export const MIN_DISTANCE = 1.3;
@@ -29,6 +31,10 @@ function homeLongitude() {
   return -new Date().getTimezoneOffset() / 4;
 }
 
+/** How far a drag by one pixel turns the globe, so the surface stays under the pointer. */
+export const radiansPerPixel = (distance: number, screenHeight: number) =>
+  (2 * (distance - 1) * Math.tan(HALF_FOV)) / screenHeight;
+
 /** The distance a running zoom ends at, so quick steps add up instead of starting halfway. */
 export const targetDistance = (controls: CameraControls) => controls.getSpherical(new Spherical()).radius;
 
@@ -38,13 +44,17 @@ export function zoomTo(controls: CameraControls, distance: number, animate: bool
   void controls.dollyTo(distance, animate);
 }
 
-/** Turns the globe to a place, keeping the zoom level unless a closer one is given. */
+/**
+ * Turns the globe to a place, keeping the zoom level unless a closer one is given. `straighten`
+ * also brings north back to the top.
+ */
 export async function flyTo(
-  controls: CameraControls,
+  controls: GlobeCamera,
   { lat, lon }: { lat: number; lon: number },
-  { animate, maxDistance = Infinity }: { animate: boolean; maxDistance?: number },
+  { animate, maxDistance = Infinity, straighten = false }: { animate: boolean; maxDistance?: number; straighten?: boolean },
 ) {
   const distance = Math.min(targetDistance(controls), maxDistance);
+  if (straighten) controls.straighten(animate);
   controls.smoothTime = FLIGHT_SMOOTH_TIME;
   const flight = controls.setLookAt(...latLonToVec3(lat, lon, distance), 0, 0, 0, animate);
   // Takes the short way around instead of undoing earlier turns.
@@ -53,8 +63,11 @@ export async function flyTo(
   controls.smoothTime = SMOOTH_TIME;
 }
 
-export function GlobeControls({ controlsRef }: { controlsRef: RefObject<CameraControls | null> }) {
+type Props = { controlsRef: RefObject<GlobeCamera | null>; animate: boolean };
+
+export function GlobeControls({ controlsRef, animate }: Props) {
   const fit = fitDistance(useThree(({ size }) => size.width / size.height));
+  useTwoFingerTurn(controlsRef, animate);
   const previousFit = useRef<number | null>(null);
 
   // Rotation speed follows the zoom level so the surface stays under the pointer while dragging.
@@ -111,6 +124,7 @@ export function GlobeControls({ controlsRef }: { controlsRef: RefObject<CameraCo
   return (
     <CameraControls
       ref={controlsRef}
+      impl={GlobeCamera}
       makeDefault
       minDistance={MIN_DISTANCE}
       maxDistance={fit * 1.5}

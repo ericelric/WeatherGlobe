@@ -1,9 +1,9 @@
-import type { CameraControls } from "@react-three/drei";
 import type { ThreeEvent } from "@react-three/fiber";
 import { type MouseEvent, type PointerEvent, type RefObject, useEffect, useRef } from "react";
 import { Vector3 } from "three";
 import { vec3ToLatLon } from "@/lib/geo";
 import { DOUBLE_TAP_MS, isDoubleTap, slideZoom, tapZoom, type Touch, touchDistance } from "@/lib/tapZoom";
+import type { GlobeCamera } from "./GlobeCamera";
 import { flyTo, MIN_DISTANCE, targetDistance, zoomTo } from "./GlobeControls";
 
 /** Movement in pixels up to which a touch still is a tap. */
@@ -22,7 +22,7 @@ type Slide = Touch & { pointerId: number; height: number; point: Vector3 | null;
  * keep these touches away from the globe's own controls.
  */
 export function useDoubleTapZoom(
-  controlsRef: RefObject<CameraControls | null>,
+  controlsRef: RefObject<GlobeCamera | null>,
   { animate, onTap }: { animate: boolean; onTap: (point: Vector3) => void },
 ) {
   const isTouch = useRef(false);
