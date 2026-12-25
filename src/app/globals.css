@@ -22,6 +22,8 @@
 /* Pulling down on the globe or the forecast must not reload the page. */
 html {
   overscroll-behavior: none;
+  /* Phones show this behind the system bars and the keyboard. */
+  background: var(--ground);
 }
 
 /* Registered as colors, so they can fade when the globe style changes. */
@@ -60,7 +62,7 @@ html {
  * All blues are #1a5cb0 from the logo, or a lighter tint of it on dark backgrounds. Text needs a
  * contrast of 4.5 and controls one of 3, also when the brightest or darkest globe shows through a panel.
  */
-[data-globe] {
+html {
   transition: 500ms ease-in-out;
   transition-property: --ground, --ink, --panel, --muted, --accent, --panel-border;
   --ground: #02040a;
@@ -72,7 +74,7 @@ html {
   --panel-border: rgb(255 255 255 / 0.14);
 }
 
-[data-globe="minimal"] {
+html:has([data-globe="minimal"]) {
   --ground: #eef1f3;
   --ink: #1d2830;
   --switch-off: 54%;
@@ -83,7 +85,7 @@ html {
 }
 
 @media (prefers-color-scheme: dark) {
-  [data-globe="minimal"] {
+  html:has([data-globe="minimal"]) {
     --ground: #11161b;
     --ink: #e6ecf0;
     --switch-off: 42%;
