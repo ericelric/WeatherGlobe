@@ -49,7 +49,7 @@ export default function MinimalEarth({ sun, temperatureVisible }: Props) {
         />
       </mesh>
       <MapLines positions={borders} color={lineColor} width={0.9} opacity={0.5} />
-      <MapLines positions={coastlines} color={lineColor} width={1.5} />
+      <MapLines positions={coastlines} color={lineColor} width={1.1} />
     </>
   );
 }
