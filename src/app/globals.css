@@ -67,9 +67,9 @@ html {
   transition-property: --ground, --ink, --panel, --muted, --accent, --panel-border;
   --ground: #02040a;
   --ink: #f2f5f8;
-  --switch-off: 42%;
-  --panel: rgb(12 18 27 / 0.81);
-  --muted: #a9b6c4;
+  --switch-off: 48%;
+  --panel: rgb(12 18 27 / 0.73);
+  --muted: #bdc8d4;
   --accent: #4489e2;
   --panel-border: rgb(255 255 255 / 0.14);
 }
@@ -77,9 +77,9 @@ html {
 html:has([data-globe="minimal"]) {
   --ground: #eef1f3;
   --ink: #1d2830;
-  --switch-off: 54%;
-  --panel: rgb(255 255 255 / 0.87);
-  --muted: #52626e;
+  --switch-off: 56%;
+  --panel: rgb(255 255 255 / 0.78);
+  --muted: #4c5b66;
   --accent: #1a5cb0;
   --panel-border: rgb(29 40 48 / 0.16);
 }
@@ -88,9 +88,9 @@ html:has([data-globe="minimal"]) {
   html:has([data-globe="minimal"]) {
     --ground: #11161b;
     --ink: #e6ecf0;
-    --switch-off: 42%;
-    --panel: rgb(24 32 39 / 0.87);
-    --muted: #a5b4bf;
+    --switch-off: 48%;
+    --panel: rgb(24 32 39 / 0.79);
+    --muted: #b9c5ce;
     --accent: #4489e2;
     --panel-border: rgb(255 255 255 / 0.14);
   }
