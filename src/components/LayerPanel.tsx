@@ -65,7 +65,7 @@ export function LayerPanel({
         <ul className="mt-1">
           {LAYER_KEYS.map((key) => (
             <li key={key}>
-              <label className="flex cursor-pointer items-center justify-between py-2">
+              <label className="flex cursor-pointer items-center justify-between py-2 phone:py-2.5">
                 {texts.layers[key]}
                 <input
                   type="checkbox"
