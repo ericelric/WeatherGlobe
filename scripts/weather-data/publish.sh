@@ -21,5 +21,5 @@ git init --quiet --initial-branch=data
 git add .
 git -c user.name="github-actions[bot]" \
     -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-    commit --quiet --message "Update weather data"
+    commit --quiet --message "chore(data): update weather data"
 git push --quiet --force "$2" data
