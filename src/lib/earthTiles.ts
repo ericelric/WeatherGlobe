@@ -34,11 +34,18 @@ export function angleToTile(point: LatLon, { column, row }: EarthTile) {
   );
 }
 
-/** Tiles within an angle around a point, closest first. */
-export function tilesAround(point: LatLon, maxAngle: number, limit: number): EarthTile[] {
-  return Array.from({ length: COLUMNS * ROWS }, (_, i) => ({ column: i % COLUMNS, row: Math.floor(i / COLUMNS) }))
-    .map((tile) => ({ tile, angle: angleToTile(point, tile) }))
-    .filter(({ angle }) => angle < maxAngle)
+function tileAt({ lat, lon }: LatLon): EarthTile {
+  return {
+    column: clamp(Math.floor((lon + 180) / TILE_DEGREES), 0, COLUMNS - 1),
+    row: clamp(Math.floor((90 - lat) / TILE_DEGREES), 0, ROWS - 1),
+  };
+}
+
+/** The tiles that contain the given points, those closest to the center of the view first. */
+export function tilesInView(points: LatLon[], center: LatLon, limit: number): EarthTile[] {
+  const tiles = new Map(points.map(tileAt).map((tile) => [tile.row * COLUMNS + tile.column, tile]));
+  return [...tiles.values()]
+    .map((tile) => ({ tile, angle: angleToTile(center, tile) }))
     .sort((a, b) => a.angle - b.angle)
     .slice(0, limit)
     .map(({ tile }) => tile);
@@ -55,11 +62,4 @@ export function tileLight(subsolar: LatLon, tile: EarthTile) {
     day: angleToTile(subsolar, tile) < FULL_NIGHT_ANGLE,
     night: 180 - angleToTile(antisolar, tile) > FULL_DAY_ANGLE,
   };
-}
-
-/** How far from the center of the view, in degrees on the globe, the corners of the screen reach. */
-export function visibleAngle(distance: number, halfFov: number, aspect: number) {
-  const corner = Math.atan(Math.tan(halfFov) * Math.hypot(1, aspect));
-  const reach = distance * Math.sin(corner);
-  return (reach >= 1 ? Math.acos(1 / distance) : Math.asin(reach) - corner) / RAD;
 }

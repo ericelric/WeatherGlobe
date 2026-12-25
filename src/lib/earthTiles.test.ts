@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { angleToTile, tileLight, tilesAround, visibleAngle } from "./earthTiles.ts";
+import { angleToTile, tileLight, tilesInView } from "./earthTiles.ts";
 
 const berlin = { lat: 52.5, lon: 13.4 };
 
@@ -11,15 +11,29 @@ test("measures the angle to the closest part of a tile", () => {
   assert.ok(west > 8 && west < 8.3, `${west}`);
 });
 
-test("finds tiles across the date line", () => {
-  const columns = tilesAround({ lat: 20, lon: 179 }, 5, 8).map((tile) => tile.column);
-  assert.deepEqual(columns.sort(), [0, 7]);
+test("finds the tiles on both sides of the date line", () => {
+  const points = [
+    { lat: 20, lon: 179 },
+    { lat: 20, lon: -179 },
+    { lat: 21, lon: 180 },
+  ];
+  assert.deepEqual(tilesInView(points, points[0], 8), [
+    { column: 7, row: 1 },
+    { column: 0, row: 1 },
+  ]);
 });
 
-test("lists the closest tiles first, up to the limit", () => {
-  const tiles = tilesAround(berlin, 60, 3);
-  assert.equal(tiles.length, 3);
-  assert.deepEqual(tiles[0], { column: 4, row: 0 });
+test("lists every tile once, the closest to the center first, up to the limit", () => {
+  const points = [{ lat: -60, lon: 13 }, { lat: 10, lon: 13 }, berlin, { lat: 50, lon: 20 }];
+  assert.deepEqual(tilesInView(points, berlin, 2), [
+    { column: 4, row: 0 },
+    { column: 4, row: 1 },
+  ]);
+});
+
+test("the poles belong to the first and last row", () => {
+  const poles = [{ lat: 90, lon: 0 }, { lat: -90, lon: 0 }];
+  assert.deepEqual(tilesInView(poles, poles[0], 8).map(({ row }) => row), [0, 3]);
 });
 
 test("tiles far from the twilight zone need only one image", () => {
@@ -27,10 +41,4 @@ test("tiles far from the twilight zone need only one image", () => {
   assert.deepEqual(tileLight(noonOverGreenwich, { column: 4, row: 1 }), { day: true, night: false });
   assert.deepEqual(tileLight(noonOverGreenwich, { column: 0, row: 1 }), { day: false, night: true });
   assert.deepEqual(tileLight(noonOverGreenwich, { column: 6, row: 1 }), { day: true, night: true });
-});
-
-test("the visible part ends at the horizon when zoomed out", () => {
-  const halfFov = (17.5 * Math.PI) / 180;
-  assert.ok(visibleAngle(1.6, halfFov, 1.6) < 30);
-  assert.ok(Math.abs(visibleAngle(4, halfFov, 1.6) - 75.5) < 0.1);
 });
