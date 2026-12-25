@@ -2,6 +2,8 @@ import { geoContains } from "d3-geo";
 import { feature } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
 import countriesJson from "world-atlas/countries-50m.json";
+import germanNames from "./germanCountries.json";
+import type { Language } from "./language.ts";
 
 const topology = countriesJson as unknown as Topology<{
   countries: GeometryCollection<{ name: string }>;
@@ -30,8 +32,12 @@ const FULL_NAMES: Record<string, string> = {
   "W. Sahara": "Western Sahara",
 };
 
-export function countryAt(lat: number, lon: number): string | undefined {
+/** Only the names that differ from English. */
+const GERMAN_NAMES: Record<string, string> = germanNames;
+
+export function countryAt(lat: number, lon: number, language: Language): string | undefined {
   const name = countries.find((country) => geoContains(country, [lon, lat]))?.properties.name;
   if (!name) return undefined;
-  return FULL_NAMES[name] ?? name.replace(/\bIs\.$/, "Islands");
+  const english = FULL_NAMES[name] ?? name.replace(/\bIs\.$/, "Islands");
+  return language === "de" ? (GERMAN_NAMES[english] ?? english) : english;
 }

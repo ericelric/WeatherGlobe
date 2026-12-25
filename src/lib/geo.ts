@@ -1,6 +1,9 @@
+import type { Language } from "./language.ts";
+
 export type Vec3 = [x: number, y: number, z: number];
 
 const RAD = Math.PI / 180;
+const ONE_DECIMAL = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
 
 /** Matches the UV layout of three's SphereGeometry with an equirectangular texture starting at 180°W. */
 export function latLonToVec3(lat: number, lon: number, radius = 1): Vec3 {
@@ -41,8 +44,8 @@ export function vec3ToLatLon([x, y, z]: Vec3) {
   };
 }
 
-export function formatCoordinates(lat: number, lon: number) {
+export function formatCoordinates(lat: number, lon: number, language: Language) {
   const format = (value: number, positive: string, negative: string) =>
-    `${Math.abs(value).toFixed(1)}°${value < 0 ? negative : positive}`;
-  return `${format(lat, "N", "S")}, ${format(lon, "E", "W")}`;
+    `${Math.abs(value).toLocaleString(language, ONE_DECIMAL)}°${value < 0 ? negative : positive}`;
+  return `${format(lat, "N", "S")}, ${format(lon, language === "de" ? "O" : "E", "W")}`;
 }

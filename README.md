@@ -12,6 +12,10 @@ npm test       # unit tests
 npm run build  # production build
 ```
 
+## Languages
+
+The site is in English and German. `src/proxy.ts` picks one from the browser's `Accept-Language` header, with English as the fallback. All interface texts are in `src/lib/texts.ts`; the privacy page has one component per language.
+
 ## Weather layers
 
 `npm run data` downloads the newest NOAA GFS forecast and writes cloud, temperature and rain/snow images, wind grids and a `manifest.json` to `public/weather` (not committed).

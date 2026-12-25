@@ -2,15 +2,17 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { formatCoordinates, latLonToVec3, vec3ToLatLon } from "./geo.ts";
 import { pointPlace } from "./places.ts";
+import { TEXTS } from "./texts.ts";
 import {
   compassDirection,
-  dayName,
   describeWeather,
+  formatPercent,
   formatPrecipitation,
   formatTemperature,
   formatWindSpeed,
   localTime,
   parseForecast,
+  weekday,
 } from "./weather.ts";
 
 const response = (sunrise: string, sunset: string): Parameters<typeof parseForecast>[0] => ({
@@ -68,16 +70,20 @@ test("values are formatted in both unit systems", () => {
   assert.equal(formatTemperature(-19.3, "metric"), "−19°");
   assert.equal(formatTemperature(100, "imperial"), "212°");
   assert.equal(formatWindSpeed(100, "imperial"), "62 mph");
-  assert.equal(formatPrecipitation(25.4, "imperial"), "1.00 in");
+  assert.equal(formatPrecipitation(25.4, "imperial", "en"), "1.00 in");
+  assert.equal(formatPrecipitation(0.25, "metric", "de"), "0,3 mm");
+  assert.equal(formatPercent(93, "en"), "93%");
+  assert.equal(formatPercent(93, "de"), "93\u00a0%");
 });
 
 test("compass, day names and weather codes", () => {
-  assert.equal(compassDirection(251), "W");
-  assert.equal(compassDirection(359), "N");
-  assert.equal(dayName("2026-12-24", 0), "Today");
-  assert.equal(dayName("2026-12-25", 1), "Fri");
-  assert.deepEqual(describeWeather(95), { label: "Thunderstorm", condition: "thunderstorm" });
-  assert.equal(describeWeather(1234).condition, "cloudy");
+  assert.equal(compassDirection(251, TEXTS.en), "W");
+  assert.equal(compassDirection(359, TEXTS.en), "N");
+  assert.equal(compassDirection(90, TEXTS.de), "O");
+  assert.equal(weekday("2026-12-25", "en"), "Fri");
+  assert.equal(weekday("2026-12-25", "de"), "Fr");
+  assert.deepEqual(describeWeather(95, TEXTS.en), { label: "Thunderstorm", condition: "thunderstorm" });
+  assert.equal(describeWeather(1234, TEXTS.de).condition, "cloudy");
 });
 
 test("a picked point converts back to its coordinates", () => {
@@ -86,5 +92,6 @@ test("a picked point converts back to its coordinates", () => {
     assert.ok(Math.abs(result.lat - lat) < 1e-6 && Math.abs(result.lon - lon) < 1e-6);
   }
   assert.deepEqual(pointPlace(51.45678, 7.01234), { lat: 51.46, lon: 7.01, name: undefined });
-  assert.equal(formatCoordinates(-33.86, 151.21), "33.9°S, 151.2°E");
+  assert.equal(formatCoordinates(-33.86, 151.21, "en"), "33.9°S, 151.2°E");
+  assert.equal(formatCoordinates(-33.86, 151.21, "de"), "33,9°S, 151,2°O");
 });

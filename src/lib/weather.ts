@@ -1,4 +1,6 @@
+import type { Language } from "./language.ts";
 import type { Place } from "./places";
+import type { Texts } from "./texts.ts";
 
 export type Units = "metric" | "imperial";
 
@@ -123,41 +125,45 @@ export async function fetchForecast(place: Place, signal: AbortSignal): Promise<
 }
 
 /** WMO weather interpretation codes, as returned by Open-Meteo. */
-const WEATHER_CODES: Record<number, [label: string, condition: Condition]> = {
-  0: ["Clear sky", "clear"],
-  1: ["Mostly clear", "partly-cloudy"],
-  2: ["Partly cloudy", "partly-cloudy"],
-  3: ["Overcast", "cloudy"],
-  45: ["Fog", "fog"],
-  48: ["Freezing fog", "fog"],
-  51: ["Light drizzle", "drizzle"],
-  53: ["Drizzle", "drizzle"],
-  55: ["Heavy drizzle", "drizzle"],
-  56: ["Light freezing drizzle", "drizzle"],
-  57: ["Freezing drizzle", "drizzle"],
-  61: ["Light rain", "rain"],
-  63: ["Rain", "rain"],
-  65: ["Heavy rain", "rain"],
-  66: ["Light freezing rain", "rain"],
-  67: ["Freezing rain", "rain"],
-  71: ["Light snow", "snow"],
-  73: ["Snow", "snow"],
-  75: ["Heavy snow", "snow"],
-  77: ["Snow grains", "snow"],
-  80: ["Light showers", "rain"],
-  81: ["Showers", "rain"],
-  82: ["Violent showers", "rain"],
-  85: ["Light snow showers", "snow"],
-  86: ["Heavy snow showers", "snow"],
-  95: ["Thunderstorm", "thunderstorm"],
-  96: ["Thunderstorm with hail", "thunderstorm"],
-  99: ["Thunderstorm with heavy hail", "thunderstorm"],
+const CONDITIONS: Record<number, Condition> = {
+  0: "clear",
+  1: "partly-cloudy",
+  2: "partly-cloudy",
+  3: "cloudy",
+  45: "fog",
+  48: "fog",
+  51: "drizzle",
+  53: "drizzle",
+  55: "drizzle",
+  56: "drizzle",
+  57: "drizzle",
+  61: "rain",
+  63: "rain",
+  65: "rain",
+  66: "rain",
+  67: "rain",
+  71: "snow",
+  73: "snow",
+  75: "snow",
+  77: "snow",
+  80: "rain",
+  81: "rain",
+  82: "rain",
+  85: "snow",
+  86: "snow",
+  95: "thunderstorm",
+  96: "thunderstorm",
+  99: "thunderstorm",
 };
 
-export function describeWeather(code: number) {
-  const [label, condition] = WEATHER_CODES[code] ?? ["Unknown conditions", "cloudy"];
-  return { label, condition };
+export const weatherCodes = Object.keys(CONDITIONS).map(Number);
+
+export function describeWeather(code: number, texts: Texts) {
+  return { label: texts.weather[code] ?? texts.unknownWeather, condition: CONDITIONS[code] ?? "cloudy" };
 }
+
+const formatDecimal = (value: number, digits: number, language: Language) =>
+  value.toLocaleString(language, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
 export function formatTemperature(celsius: number, units: Units) {
   const value = Math.round(units === "metric" ? celsius : celsius * 1.8 + 32);
@@ -169,24 +175,26 @@ export function formatWindSpeed(kmh: number, units: Units) {
   return units === "metric" ? `${Math.round(kmh)} km/h` : `${Math.round(kmh / 1.609344)} mph`;
 }
 
-export function formatPrecipitation(mm: number, units: Units) {
-  return units === "metric" ? `${mm.toFixed(1)} mm` : `${(mm / 25.4).toFixed(2)} in`;
+export function formatPrecipitation(mm: number, units: Units, language: Language) {
+  return units === "metric" ? `${formatDecimal(mm, 1, language)} mm` : `${formatDecimal(mm / 25.4, 2, language)} in`;
 }
+
+/** "93%" in English, "93 %" in German. */
+export const formatPercent = (percent: number, language: Language) =>
+  (percent / 100).toLocaleString(language, { style: "percent" });
 
 /** Rounded for scale labels, without the unit. */
-export function formatPrecipitationRate(mm: number, units: Units) {
-  return String(units === "metric" ? mm : Number((mm / 25.4).toPrecision(1)));
+export function formatPrecipitationRate(mm: number, units: Units, language: Language) {
+  return (units === "metric" ? mm : Number((mm / 25.4).toPrecision(1))).toLocaleString(language);
 }
 
-const COMPASS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
-
-export function compassDirection(degrees: number) {
-  return COMPASS[Math.round(degrees / 45) % 8];
+export function compassDirection(degrees: number, texts: Texts) {
+  return texts.compass[Math.round(degrees / 45) % 8];
 }
 
-export function dayName(date: string, index: number) {
-  if (index === 0) return "Today";
-  return new Intl.DateTimeFormat("en", { weekday: "short", timeZone: "UTC" }).format(
+/** Short weekday, such as "Fri". */
+export function weekday(date: string, language: Language) {
+  return new Intl.DateTimeFormat(language, { weekday: "short", timeZone: "UTC" }).format(
     new Date(`${date}T12:00Z`),
   );
 }

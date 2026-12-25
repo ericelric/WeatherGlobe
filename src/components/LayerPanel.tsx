@@ -1,16 +1,11 @@
 import { useCallback, useRef } from "react";
+import type { Language } from "@/lib/language";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { LAYER_KEYS, type LayerKey, type StepBlend, type WeatherManifest } from "@/lib/weatherLayers";
+import { useLanguage } from "./LanguageProvider";
 import { useDismiss } from "./useDismiss";
 
 export type Layers = Record<LayerKey, boolean>;
-
-const LABELS: Record<LayerKey, string> = {
-  clouds: "Clouds",
-  wind: "Wind",
-  temperature: "Temperature",
-  precipitation: "Rain and snow",
-};
 
 /** The `roomy` variant in globals.css. */
 const ROOMY = "(width >= 40rem) and (height >= 37.5rem)";
@@ -40,6 +35,7 @@ export function LayerPanel({
   failedLayers,
   onRetry,
 }: Props) {
+  const { texts } = useLanguage();
   const ref = useRef<HTMLDivElement>(null);
   const alwaysShown = useMediaQuery(ROOMY);
   const close = useCallback(() => onOpenChange(false), [onOpenChange]);
@@ -49,7 +45,7 @@ export function LayerPanel({
     <div ref={ref} className="contents">
       <button
         type="button"
-        aria-label="Weather layers"
+        aria-label={texts.weatherLayers}
         aria-expanded={open}
         aria-controls="layer-panel"
         onClick={() => onOpenChange(!open)}
@@ -62,15 +58,15 @@ export function LayerPanel({
       </button>
       <section
         id="layer-panel"
-        aria-label="Weather layers"
+        aria-label={texts.weatherLayers}
         className={`panel absolute right-4 bottom-[calc(var(--dock)+6.875rem)] z-5 max-h-[calc(100dvh-var(--dock)-11.75rem)] w-52 overflow-y-auto rounded-2xl p-4 text-sm sm:right-20 sm:bottom-6 sm:max-h-[calc(100dvh-6.5rem)] roomy:top-20 roomy:right-6 roomy:bottom-auto roomy:block ${open ? "" : "hidden"}`}
       >
-        <h2 className="font-semibold">Layers</h2>
+        <h2 className="font-semibold">{texts.layersTitle}</h2>
         <ul className="mt-1">
           {LAYER_KEYS.map((key) => (
             <li key={key}>
               <label className="flex cursor-pointer items-center justify-between py-2">
-                {LABELS[key]}
+                {texts.layers[key]}
                 <input
                   type="checkbox"
                   role="switch"
@@ -90,7 +86,7 @@ export function LayerPanel({
               onClick={onRetry}
               className="focus-ring mt-2 cursor-pointer rounded-full border border-(--panel-border) px-3 py-1.5 text-(--ink) hover:bg-(--panel-border)"
             >
-              Try again
+              {texts.tryAgain}
             </button>
           )}
         </div>
@@ -99,35 +95,29 @@ export function LayerPanel({
   );
 }
 
-const formatTime = (date: string) =>
-  new Intl.DateTimeFormat("en", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(
-    new Date(date),
-  );
-const formatDay = (date: string) =>
-  new Intl.DateTimeFormat("en", { day: "numeric", month: "short" }).format(new Date(date));
-
-/** For example "Wind and temperature". */
-function listLayers(layers: LayerKey[]) {
-  const names = layers.map((layer) => LABELS[layer].toLowerCase());
-  const list = new Intl.ListFormat("en").format(names);
-  return list.charAt(0).toUpperCase() + list.slice(1);
+/** For example "Dec 25, 22:23". */
+function formatMoment(date: string, language: Language) {
+  const moment = new Date(date);
+  const day = new Intl.DateTimeFormat(language, { day: "numeric", month: "short" }).format(moment);
+  const time = new Intl.DateTimeFormat(language, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  return `${day}, ${time.format(moment)}`;
 }
 
 type StatusProps = Pick<Props, "manifest" | "step" | "failed" | "failedLayers">;
 
 function DataStatus({ manifest, step, failed, failedLayers }: StatusProps) {
-  if (failed) return <p>The weather layers couldn’t be loaded.</p>;
-  if (!manifest || !step) return <p>Loading layers…</p>;
-  if (failedLayers.length > 0) return <p>{listLayers(failedLayers)} couldn’t be loaded.</p>;
-  if (step.outdated) {
-    return <p>Out of date: showing {formatDay(step.to.time)}, {formatTime(step.to.time)}.</p>;
+  const { language, texts } = useLanguage();
+  if (failed) return <p>{texts.layersFailed}</p>;
+  if (!manifest || !step) return <p>{texts.loadingLayers}</p>;
+  if (failedLayers.length > 0) {
+    const names = failedLayers.map((layer) => texts.layers[layer]);
+    return <p>{texts.notLoaded(new Intl.ListFormat(language).format(names))}</p>;
   }
+  if (step.outdated) return <p>{texts.outdated(formatMoment(step.to.time, language))}</p>;
   return (
     <>
-      <p>NOAA estimate for right now</p>
-      <p className="mt-0.5">
-        Updated {formatDay(manifest.updatedAt)}, {formatTime(manifest.updatedAt)}
-      </p>
+      <p>{texts.estimate}</p>
+      <p className="mt-0.5">{texts.updated(formatMoment(manifest.updatedAt, language))}</p>
     </>
   );
 }

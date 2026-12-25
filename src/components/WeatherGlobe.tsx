@@ -14,23 +14,22 @@ import { blendSteps, LAYER_KEYS, type LayerKey, mapLayers } from "@/lib/weatherL
 import { CloseButton } from "./CloseButton";
 import { ForecastPanel } from "./ForecastPanel";
 import { GlobeErrorBoundary } from "./GlobeErrorBoundary";
+import { useLanguage } from "./LanguageProvider";
 import { LayerPanel, type Layers } from "./LayerPanel";
 import { Legends } from "./Legends";
 import { LocateButton } from "./LocateButton";
 import { PlaceSearch } from "./PlaceSearch";
 import { type GlobeStyle, StyleSwitch } from "./StyleSwitch";
 
-const GlobeScene = dynamic(() => import("./globe/GlobeScene"), {
-  ssr: false,
-  loading: () => <p className="absolute inset-0 grid place-content-center text-sm">Loading globe…</p>,
-});
+const GlobeScene = dynamic(() => import("./globe/GlobeScene"), { ssr: false, loading: GlobeLoading });
 
-const CREDITS: Record<GlobeStyle, string> = {
-  realistic: "Imagery: NASA GIBS",
-  minimal: "Map data: Natural Earth",
-};
+function GlobeLoading() {
+  const { texts } = useLanguage();
+  return <p className="absolute inset-0 grid place-content-center text-sm">{texts.loadingGlobe}</p>;
+}
 
 export function WeatherGlobe() {
+  const { language, texts } = useLanguage();
   const [globeStyle, setGlobeStyle] = useState<GlobeStyle>("realistic");
   /** Follows `globeStyle` once the globe is ready, so the panels and the globe change together. */
   const [shownStyle, setShownStyle] = useState(globeStyle);
@@ -81,8 +80,8 @@ export function WeatherGlobe() {
     showPlace(point);
     // The country map is only downloaded once someone clicks the globe.
     const country = await import("@/lib/country").then(
-      ({ countryAt }) => countryAt(point.lat, point.lon) ?? "Open water",
-      () => "Selected point",
+      ({ countryAt }) => countryAt(point.lat, point.lon, language) ?? texts.openWater,
+      () => texts.selectedPoint,
     );
     setPointName({ place: point, name: country });
   };
@@ -103,7 +102,7 @@ export function WeatherGlobe() {
   }, []);
   const sheet = !place ? "closed" : sheetExpanded ? "full" : "peek";
 
-  const coordinates = place && formatCoordinates(place.lat, place.lon);
+  const coordinates = place && formatCoordinates(place.lat, place.lon, language);
   const title = place?.name ?? (pointName?.place === place ? pointName?.name : undefined);
 
   return (
@@ -151,7 +150,7 @@ export function WeatherGlobe() {
               className="panel pointer-events-auto flex items-center gap-2 rounded-2xl py-2 pr-2 pl-4.5 text-sm max-sm:fixed max-sm:right-18 max-sm:bottom-[calc(var(--dock)+3.625rem)] max-sm:left-4 sm:mt-2"
             >
               <p className="flex-1">{locationError}</p>
-              <CloseButton onClick={() => setLocationError(null)} aria-label="Close message" className="relative shrink-0" />
+              <CloseButton onClick={() => setLocationError(null)} aria-label={texts.closeMessage} className="relative shrink-0" />
             </div>
           )}
         </div>
@@ -160,15 +159,15 @@ export function WeatherGlobe() {
         </div>
       </header>
       <p className="over-globe under-sheet pointer-events-none absolute bottom-[calc(var(--dock)+3.625rem)] left-4 text-xs sm:bottom-6 sm:left-6">
-        {CREDITS[shownStyle]}
+        {texts.credits[shownStyle]}
         <span aria-hidden="true"> · </span>
         {/* In a new tab, so the globe keeps its place and layers. The invisible edge makes it easier to tap. */}
         <Link
-          href="/privacy"
+          href={`/${language}/privacy`}
           target="_blank"
           className="focus-ring pointer-events-auto relative underline underline-offset-2 before:absolute before:-inset-x-2 before:-inset-y-3"
         >
-          Privacy
+          {texts.privacy}
         </Link>
       </p>
       <Legends

@@ -6,6 +6,7 @@ import { latLonToVec3, vec3ToLatLon } from "@/lib/geo";
 import { type Place, pointPlace } from "@/lib/places";
 import { subsolarPoint } from "@/lib/sun";
 import { useMediaQuery } from "@/lib/useMediaQuery";
+import { useLanguage } from "../LanguageProvider";
 import type { Layers } from "../LayerPanel";
 import type { GlobeStyle } from "../StyleSwitch";
 import { Clouds } from "./Clouds";
@@ -58,6 +59,7 @@ export default function GlobeScene({
   sheet,
   onPick,
 }: Props) {
+  const { texts } = useLanguage();
   const sun = useMemo(() => sunDirection(time), [time]);
   const controlsRef = useRef<CameraControls | null>(null);
   const { drawnStyle, threeRef, coverRef, onDrawn } = useStyleFade(globeStyle, onStyleShown);
@@ -109,7 +111,7 @@ export default function GlobeScene({
     <>
       <div
         role="group"
-        aria-label="Interactive globe. Use the arrow keys to turn it and plus or minus to zoom."
+        aria-label={texts.globeHelp}
         tabIndex={0}
         onKeyDown={onKeyDown}
         {...tapHandlers}
@@ -161,10 +163,10 @@ export default function GlobeScene({
       </div>
       {/* On phones people pinch or double-tap instead. */}
       <div className="panel absolute right-6 bottom-6 flex flex-col overflow-hidden rounded-xl phone:hidden">
-        <button type="button" aria-label="Zoom in" onClick={() => zoom(ZOOM_STEP)} className="panel-button">
+        <button type="button" aria-label={texts.zoomIn} onClick={() => zoom(ZOOM_STEP)} className="panel-button">
           +
         </button>
-        <button type="button" aria-label="Zoom out" onClick={() => zoom(1 / ZOOM_STEP)} className="panel-button">
+        <button type="button" aria-label={texts.zoomOut} onClick={() => zoom(1 / ZOOM_STEP)} className="panel-button">
           −
         </button>
       </div>

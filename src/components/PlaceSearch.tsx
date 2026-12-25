@@ -1,10 +1,12 @@
 import { type KeyboardEvent, useId, useRef, useState } from "react";
 import type { Place } from "@/lib/places";
 import { usePlaceSearch } from "@/lib/usePlaceSearch";
+import { useLanguage } from "./LanguageProvider";
 
 type Props = { onSelect: (place: Place) => void; onFocus: () => void };
 
 export function PlaceSearch({ onSelect, onFocus }: Props) {
+  const { language, texts } = useLanguage();
   const [input, setInput] = useState("");
   const [open, setOpen] = useState(false);
   const [highlighted, setHighlighted] = useState(0);
@@ -22,7 +24,7 @@ export function PlaceSearch({ onSelect, onFocus }: Props) {
     if (window.matchMedia("(pointer: coarse)").matches) inputRef.current?.blur();
   };
 
-  const { active, places, status, retry } = usePlaceSearch(input, (found) => {
+  const { active, places, status, retry } = usePlaceSearch(input, language, (found) => {
     setHighlighted(0);
     if (enterPressed.current && found.length > 0) select(found[0]);
     enterPressed.current = false;
@@ -60,12 +62,12 @@ export function PlaceSearch({ onSelect, onFocus }: Props) {
         ref={inputRef}
         type="text"
         role="combobox"
-        aria-label="Search for a city"
+        aria-label={texts.search.label}
         aria-autocomplete="list"
         aria-expanded={showList}
         aria-controls={listId}
         aria-activedescendant={showList ? optionId(highlighted) : undefined}
-        placeholder="Search for a city"
+        placeholder={texts.search.label}
         autoComplete="off"
         spellCheck={false}
         value={input}
@@ -88,7 +90,7 @@ export function PlaceSearch({ onSelect, onFocus }: Props) {
         className="h-full w-full rounded-r-full pr-12 pl-4.5 text-base text-ellipsis outline-none placeholder:text-(--muted) sm:pl-3 sm:text-sm"
       />
       <div className="panel absolute inset-x-0 z-10 overflow-hidden rounded-2xl max-sm:bottom-full max-sm:mb-2 max-sm:max-h-[calc(100dvh-var(--dock)-7.75rem)] max-sm:overflow-y-auto sm:top-full sm:mt-2" hidden={!showResults}>
-        <ul id={listId} role="listbox" aria-label="Places" hidden={!showList} aria-busy={status === "searching"} className={`p-1.5 transition-opacity ${status === "searching" ? "opacity-50 delay-300" : ""}`}>
+        <ul id={listId} role="listbox" aria-label={texts.search.places} hidden={!showList} aria-busy={status === "searching"} className={`p-1.5 transition-opacity ${status === "searching" ? "opacity-50 delay-300" : ""}`}>
           {places.map((place, index) => (
             <li
               key={`${place.lat},${place.lon}`}
@@ -107,7 +109,7 @@ export function PlaceSearch({ onSelect, onFocus }: Props) {
           ))}
         </ul>
         <p role="status" hidden={showList} className="px-4.5 py-3 text-sm text-(--muted)">
-          {showResults && !showList && MESSAGES[status]}
+          {showResults && !showList && texts.search[status]}
         </p>
         {showResults && status === "failed" && (
           <button
@@ -116,16 +118,10 @@ export function PlaceSearch({ onSelect, onFocus }: Props) {
             onClick={retry}
             className="mx-4.5 mb-3 cursor-pointer rounded-full border border-(--panel-border) px-3 py-1.5 text-sm hover:bg-(--panel-border)"
           >
-            Try again
+            {texts.tryAgain}
           </button>
         )}
       </div>
     </div>
   );
 }
-
-const MESSAGES = {
-  searching: "Searching…",
-  failed: "Search isn’t available right now.",
-  done: "No places found. Check the spelling.",
-};

@@ -1,41 +1,41 @@
+import { useLanguage } from "./LanguageProvider";
+
 export type GlobeStyle = "realistic" | "minimal";
 
-const OPTIONS: { value: GlobeStyle; label: string }[] = [
-  { value: "realistic", label: "Realistic" },
-  { value: "minimal", label: "Minimal" },
-];
+const OPTIONS: GlobeStyle[] = ["realistic", "minimal"];
 
 type Props = { value: GlobeStyle; onChange: (value: GlobeStyle) => void };
 
 export function StyleSwitch({ value, onChange }: Props) {
+  const { texts } = useLanguage();
   const other = value === "realistic" ? "minimal" : "realistic";
   return (
     <>
       {/* On phones a single button, which shows the style it switches to. */}
       <button
         type="button"
-        aria-label={`Switch to the ${other} globe`}
+        aria-label={texts.switchStyle[other]}
         onClick={() => onChange(other)}
         className="panel focus-ring grid size-11 cursor-pointer place-items-center rounded-xl sm:hidden"
       >
         <StyleIcon globeStyle={other} />
       </button>
       <fieldset className="panel flex w-52 rounded-full p-1 text-sm max-sm:hidden">
-        <legend className="sr-only">Globe style</legend>
+        <legend className="sr-only">{texts.globeStyle}</legend>
         {OPTIONS.map((option) => (
           <label
-            key={option.value}
+            key={option}
             className="flex-1 cursor-pointer rounded-full px-3 py-2 text-center transition-colors has-checked:bg-(--ink) has-checked:text-(--ground) has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--accent)"
           >
             <input
               type="radio"
               name="globe-style"
-              value={option.value}
-              checked={value === option.value}
-              onChange={() => onChange(option.value)}
+              value={option}
+              checked={value === option}
+              onChange={() => onChange(option)}
               className="sr-only"
             />
-            {option.label}
+            {texts.styles[option]}
           </label>
         ))}
       </fieldset>

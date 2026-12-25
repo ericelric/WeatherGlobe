@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { type Place, pointPlace } from "@/lib/places";
+import { useLanguage } from "./LanguageProvider";
 
 type Props = {
   /** Returns a check whether the location is still wanted when it arrives. */
@@ -9,12 +10,13 @@ type Props = {
 };
 
 export function LocateButton({ onStart, onLocate, onError }: Props) {
+  const texts = useLanguage().texts.location;
   const [locating, setLocating] = useState(false);
 
   const locate = () => {
     const isWanted = onStart();
     if (!("geolocation" in navigator)) {
-      onError("Your browser doesn’t support location. Search for a city instead.");
+      onError(texts.unsupported);
       return;
     }
     setLocating(true);
@@ -22,15 +24,15 @@ export function LocateButton({ onStart, onLocate, onError }: Props) {
       ({ coords }) => {
         setLocating(false);
         if (!isWanted()) return;
-        onLocate(pointPlace(coords.latitude, coords.longitude, "My location"));
+        onLocate(pointPlace(coords.latitude, coords.longitude, texts.name));
       },
       (error) => {
         setLocating(false);
         if (!isWanted()) return;
         onError(
           error.code === error.PERMISSION_DENIED
-            ? "Location access is blocked. Allow it in your browser, or search for a city."
-            : "Your location couldn’t be found. Try again, or search for a city.",
+            ? texts.blocked
+            : texts.notFound,
         );
       },
       { timeout: 10_000, maximumAge: 5 * 60_000 },
@@ -46,8 +48,8 @@ export function LocateButton({ onStart, onLocate, onError }: Props) {
         locate();
       }}
       disabled={locating}
-      aria-label={locating ? "Finding your location" : "Use my location"}
-      title="Use my location"
+      aria-label={locating ? texts.finding : texts.use}
+      title={texts.use}
       // The invisible edge makes the button easier to tap.
       className="focus-ring absolute top-1.25 right-1.25 grid size-9 cursor-pointer place-items-center rounded-full before:absolute before:-inset-1 hover:bg-(--panel-border) disabled:cursor-wait"
     >
