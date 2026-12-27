@@ -91,12 +91,17 @@ NEXT_PUBLIC_WEATHER_DATA_URL=https://raw.githubusercontent.com/ericelric/Weather
 
 ## Screenshots
 
+### Desktop
+
+**Minimal globe** with temperature, rain and snow
+
 <img width="1440" alt="The minimal globe with temperature, rain and snow" src="docs/minimal.webp" />
 
-<p align="center">
-   <img width="300" alt="Weather Globe on a phone" src="docs/phone.webp" />
-   <img width="300" alt="The 7-day forecast on a phone" src="docs/phone-forecast.webp" />
-</p>
+### Mobile
+
+| Weather at a glance | Full forecast |
+| :---: | :---: |
+| <img width="300" alt="Weather Globe on a phone" src="docs/phone.webp" /> | <img width="300" alt="The 7-day forecast on a phone" src="docs/phone-forecast.webp" /> |
 
 ## Credits
 
