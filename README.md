@@ -108,4 +108,5 @@ NEXT_PUBLIC_WEATHER_DATA_URL=https://raw.githubusercontent.com/ericelric/Weather
 
 ---
 
-Weather Globe - See the World's Weather Live
+Weather Globe - See the World's Weather Live<br>
+Licensed under the MIT License. See [LICENSE](LICENSE) file for details. Images and weather data keep their own terms, see [Credits](#credits).
