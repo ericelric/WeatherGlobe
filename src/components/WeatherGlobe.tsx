@@ -47,7 +47,25 @@ export function WeatherGlobe() {
     precipitation: false,
   });
   const [layersOpen, setLayersOpen] = useState(false);
+  /** Whether the minimal globe is only shown because of the temperature layer. */
+  const minimalForTemperature = useRef(false);
   const [failedLayers, setFailedLayers] = useState<Layers>(() => mapLayers(() => false));
+
+  const changeStyle = (style: GlobeStyle) => {
+    minimalForTemperature.current = false;
+    setGlobeStyle(style);
+  };
+  /** The temperature colors are easier to read on the minimal globe, so it comes and goes with them. */
+  const changeLayers = (next: Layers) => {
+    setLayers(next);
+    if (next.temperature === layers.temperature) return;
+    if (next.temperature && globeStyle === "realistic") {
+      minimalForTemperature.current = true;
+      setGlobeStyle("minimal");
+    } else if (!next.temperature && minimalForTemperature.current) {
+      changeStyle("realistic");
+    }
+  };
 
   const time = useMinute();
   const { manifest, failed: manifestFailed, reload } = useWeatherManifest();
@@ -155,7 +173,7 @@ export function WeatherGlobe() {
           )}
         </div>
         <div className="pointer-events-auto shrink-0">
-          <StyleSwitch value={globeStyle} onChange={setGlobeStyle} />
+          <StyleSwitch value={globeStyle} onChange={changeStyle} />
         </div>
       </header>
       <p className="over-globe under-sheet pointer-events-none absolute bottom-[calc(var(--dock)+3.625rem)] left-4 text-xs sm:bottom-6 sm:left-6">
@@ -180,7 +198,7 @@ export function WeatherGlobe() {
         open={layersOpen}
         onOpenChange={openLayers}
         layers={layers}
-        onChange={setLayers}
+        onChange={changeLayers}
         manifest={manifest}
         step={data?.step ?? null}
         failed={manifestFailed}
