@@ -1,38 +1,111 @@
-# Weather Globe
+<div align="center" dir="auto">
+   <a href="https://weatherglobe.vercel.app" rel="nofollow"><img width="150" alt="Weather Globe logo" src="src/app/icon.svg"></a><br>
+</div>
 
-Current weather around the world on an interactive 3D globe. Built with Next.js and React Three Fiber.
+<h1 align="center">Weather Globe - See the World's Weather Live</h1>
 
-Live at [weatherglobe.vercel.app](https://weatherglobe.vercel.app).
+**Weather Globe** shows the current weather around the world on an interactive 3D Earth. Watch clouds and wind move across the globe, or pick any place to see its weather and 7-day forecast. It only uses free data and needs no API keys.
 
-```bash
-npm install
-npm run data   # download current weather layers (covers about 24 hours)
-npm run dev    # development server
-npm test       # unit tests
-npm run build  # production build
-```
+🚀 **Live Demo**: [weatherglobe.vercel.app](https://weatherglobe.vercel.app)
 
-## Languages
+<img width="1440" alt="The realistic globe with clouds, wind and the forecast for Rome" src="docs/realistic.webp" />
 
-The site is in English and German. `src/proxy.ts` picks one from the browser's `Accept-Language` header, with English as the fallback. All interface texts are in `src/lib/texts.ts`; the privacy page has one component per language.
+## Features
 
-## Weather layers
+- **Two Globe Styles**: A realistic Earth with day and night, or a minimal map with country borders
+- **Weather Layers**: Clouds, animated wind, temperature, and rain and snow in any combination
+- **Local Weather**: Click anywhere on the globe for current conditions and a 7-day forecast
+- **City Search & My Location**: Fly to any city or to where you are
+- **Touch Controls**: Pinch to zoom, turn the globe over the poles and twist it with two fingers
+- **English & German**: Follows the language of your browser or phone
+- **°C & °F**: Click the temperature to switch, your choice is remembered
+- **Dark & Light Mode**: The minimal globe adapts to the system theme
+- **Privacy-Friendly**: No accounts, ads, analytics or cookies
 
-`npm run data` downloads the newest NOAA GFS forecast and writes cloud, temperature and rain/snow images, wind grids and a `manifest.json` to `public/weather` (not committed).
+## Tech Stack
 
-In production, `.github/workflows/weather-data.yml` does the same every 6 hours and force-pushes the result to a `data` branch. Point the site at it with:
+- **Framework**: [Next.js 16](https://nextjs.org/), [React 19](https://react.dev/)
+- **Language**: TypeScript
+- **3D**: [three.js](https://threejs.org/), [React Three Fiber](https://github.com/pmndrs/react-three-fiber), custom shaders
+- **Styling**: [Tailwind CSS 4](https://tailwindcss.com/)
+- **Weather Data**: [NOAA GFS](https://registry.opendata.aws/noaa-gfs-bdp-pds/) for the layers, [Open-Meteo](https://open-meteo.com/) for the search and forecast
+- **Automation**: GitHub Actions
+- **Hosting**: Vercel
 
-```
+## Getting Started
+
+You need Node.js 24.
+
+1. Clone the repository:
+
+   ```sh
+   git clone https://github.com/ericelric/WeatherGlobe.git
+   cd WeatherGlobe
+   ```
+
+2. Install dependencies:
+
+   ```sh
+   npm install
+   ```
+
+3. Download the current weather layers (they cover about 24 hours):
+
+   ```sh
+   npm run data
+   ```
+
+4. Start the development server:
+
+   ```sh
+   npm run dev
+   ```
+
+5. Open [http://localhost:3000](http://localhost:3000) in your browser
+
+Other commands: `npm test` runs the unit tests, `npm run lint` checks the code and `npm run build` creates the production build.
+
+## Usage
+
+1. Drag the globe to turn it, and scroll or pinch to zoom.
+
+2. Click a place, search for a city or use your location to see the weather there.
+
+3. Turn the weather layers on and off in the **Layers** panel.
+
+4. Switch between the **Realistic** and **Minimal** globe at the top right.
+
+## How It Works
+
+- **Weather layers**: `npm run data` turns the newest NOAA forecast into images and wind grids in `public/weather`. In production, a [GitHub Actions workflow](.github/workflows/weather-data.yml) does this every 6 hours and publishes the result to the `data` branch.
+- **Search and forecast**: The browser asks Open-Meteo directly.
+- **Languages**: `src/proxy.ts` picks English or German from the browser's `Accept-Language` header. All interface texts are in `src/lib/texts.ts`.
+
+To use the published layers instead of local ones, set this environment variable:
+
+```env
 NEXT_PUBLIC_WEATHER_DATA_URL=https://raw.githubusercontent.com/ericelric/WeatherGlobe/data
 ```
 
-GitHub pauses scheduled workflows in public repositories after 60 days without activity. The site then says the layers are out of date; re-enable the workflow in the Actions tab.
+**Note**: GitHub pauses scheduled workflows in public repositories after 60 days without activity. The site then says that the layers are out of date. Re-enable the workflow in the Actions tab.
 
-## Sources
+## Screenshots
 
-- Day and night imagery: NASA GIBS (Blue Marble, Black Marble), saved in `public/textures`. The detailed tiles shown when zoomed in come from `scripts/earth-tiles.sh`
-- Coastlines and country borders: Natural Earth via `world-atlas`
-- Local weather and city search: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0, free for non-commercial use), called from the visitor's browser
-- Country names for clicked points: Natural Earth via `world-atlas`, looked up offline
-- Globe icons in the style button on phones: [Font Awesome Free](https://fontawesome.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))
-- Clouds, wind, temperature, rain and snow: NOAA Global Forecast System (public domain), from the NOAA Open Data bucket on AWS. The data has one value about every 28 km; the finer cloud structure on the realistic globe is decorative
+<img width="1440" alt="The minimal globe with temperature, rain and snow" src="docs/minimal.webp" />
+
+<p align="center">
+   <img width="300" alt="Weather Globe on a phone" src="docs/phone.webp" />
+   <img width="300" alt="The 7-day forecast on a phone" src="docs/phone-forecast.webp" />
+</p>
+
+## Credits
+
+- **Earth imagery**: [NASA GIBS](https://nasa-gibs.github.io/gibs-api-docs/) (Blue Marble, Black Marble)
+- **Clouds, wind, temperature, rain and snow**: NOAA Global Forecast System. It has one value about every 28 km, the finer cloud structure on the realistic globe is decorative
+- **Local weather and city search**: [Open-Meteo](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), free for non-commercial use
+- **Coastlines, borders and country names**: [Natural Earth](https://www.naturalearthdata.com/)
+- **Globe icons on phones**: [Font Awesome Free](https://fontawesome.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))
+
+---
+
+Weather Globe - See the World's Weather Live
