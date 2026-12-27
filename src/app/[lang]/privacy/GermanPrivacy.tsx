@@ -44,6 +44,15 @@ export function GermanPrivacy() {
         </p>
       </Section>
 
+      <Section title="Ortsnamen auf dem Globus">
+        <p>
+          Wenn du auf den Globus klickst, sucht dein Browser die nächste Stadt selbst, in einer Liste, die zur
+          Website gehört. Die Liste basiert auf{" "}
+          <ExternalLink href="https://www.geonames.org/">GeoNames</ExternalLink>, ist gekürzt und steht unter der
+          Lizenz <ExternalLink href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</ExternalLink>.
+        </p>
+      </Section>
+
       <Section title="Sprache">
         <p>
           Die Website liest die Spracheinstellung deines Browsers, um Deutsch oder Englisch anzuzeigen. Sie speichert

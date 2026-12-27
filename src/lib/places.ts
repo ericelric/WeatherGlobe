@@ -1,7 +1,7 @@
 import type { Language } from "./language.ts";
 
 export type Place = {
-  /** Missing for points picked on the globe, which are named by country afterwards. */
+  /** Missing for points picked on the globe, which are named afterwards. */
   name?: string;
   detail?: string;
   lat: number;

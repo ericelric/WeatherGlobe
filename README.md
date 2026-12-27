@@ -14,7 +14,7 @@
 
 - **Two Globe Styles**: A realistic Earth with day and night, or a minimal map with country borders
 - **Weather Layers**: Clouds, animated wind, temperature, and rain and snow in any combination
-- **Local Weather**: Click anywhere on the globe for current conditions and a 7-day forecast
+- **Local Weather**: Click anywhere on the globe for the nearest city, current conditions and a 7-day forecast
 - **City Search & My Location**: Fly to any city or to where you are
 - **Touch Controls**: Pinch to zoom, turn the globe over the poles and twist it with two fingers
 - **English & German**: Follows the language of your browser or phone
@@ -79,6 +79,7 @@ Other commands: `npm test` runs the unit tests, `npm run lint` checks the code a
 
 - **Weather layers**: `npm run data` turns the newest NOAA forecast into images and wind grids in `public/weather`. In production, a [GitHub Actions workflow](.github/workflows/weather-data.yml) does this every 6 hours and publishes the result to the `data` branch.
 - **Search and forecast**: The browser asks Open-Meteo directly.
+- **Nearest city**: The browser looks it up in `src/lib/cities.json`. `node scripts/cities.ts` recreates that list from GeoNames.
 - **Languages**: `src/proxy.ts` picks English or German from the browser's `Accept-Language` header. All interface texts are in `src/lib/texts.ts`.
 
 To use the published layers instead of local ones, set this environment variable:
@@ -108,6 +109,7 @@ NEXT_PUBLIC_WEATHER_DATA_URL=https://raw.githubusercontent.com/ericelric/Weather
 - **Earth imagery**: [NASA GIBS](https://nasa-gibs.github.io/gibs-api-docs/) (Blue Marble, Black Marble)
 - **Clouds, wind, temperature, rain and snow**: NOAA Global Forecast System. It has one value about every 28 km, the finer cloud structure on the realistic globe is decorative
 - **Local weather and city search**: [Open-Meteo](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), free for non-commercial use
+- **City names on the globe**: [GeoNames](https://www.geonames.org/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), shortened to cities with 15,000 people or more
 - **Coastlines, borders and country names**: [Natural Earth](https://www.naturalearthdata.com/)
 - **Globe icons on phones**: [Font Awesome Free](https://fontawesome.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))
 

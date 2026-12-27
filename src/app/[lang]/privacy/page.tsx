@@ -11,14 +11,14 @@ const PAGES = {
     title: "Privacy",
     description: "What Weather Globe stores and which services your browser contacts.",
     back: "Back to the globe",
-    updated: "Last updated: 25 December 2026",
+    updated: "Last updated: 27 December 2026",
     Content: EnglishPrivacy,
   },
   de: {
     title: "Datenschutz",
     description: "Was Weather Globe speichert und welche Dienste dein Browser aufruft.",
     back: "Zurück zum Globus",
-    updated: "Zuletzt aktualisiert: 25. Dezember 2026",
+    updated: "Zuletzt aktualisiert: 27. Dezember 2026",
     Content: GermanPrivacy,
   },
 };

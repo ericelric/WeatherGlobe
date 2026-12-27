@@ -34,6 +34,7 @@ const en = {
     notFound: "Your location couldn’t be found. Try again, or search for a city.",
   },
   openWater: "Open water",
+  near: (city: string) => `Near ${city}`,
   selectedPoint: "Selected point",
 
   weatherLayers: "Weather layers",
@@ -59,7 +60,7 @@ const en = {
     imperial: "switch to imperial units",
   },
 
-  weatherFor: (place: string) => `Weather for ${place}`,
+  weatherFor: (place: string) => `Weather: ${place}`,
   fullForecast: "Full forecast",
   closeWeather: "Close weather",
   loadingWeather: "Loading weather…",
@@ -150,6 +151,7 @@ const de: Texts = {
     notFound: "Dein Standort wurde nicht gefunden. Versuche es erneut oder suche nach einer Stadt.",
   },
   openWater: "Offenes Gewässer",
+  near: (city) => `Nahe ${city}`,
   selectedPoint: "Ausgewählter Punkt",
 
   weatherLayers: "Wetterebenen",
@@ -175,7 +177,7 @@ const de: Texts = {
     imperial: "zu imperialen Einheiten wechseln",
   },
 
-  weatherFor: (place) => `Wetter für ${place}`,
+  weatherFor: (place) => `Wetter: ${place}`,
   fullForecast: "Ganze Vorhersage",
   closeWeather: "Wetter schließen",
   loadingWeather: "Wetter wird geladen …",

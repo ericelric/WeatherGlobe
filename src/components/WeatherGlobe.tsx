@@ -7,6 +7,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import icon from "@/app/icon.svg";
 import { formatCoordinates } from "@/lib/geo";
 import type { Place } from "@/lib/places";
+import type { PointName } from "@/lib/pointName";
 import { useMinute } from "@/lib/useMinute";
 import { useUnits } from "@/lib/useUnits";
 import { useWeatherManifest } from "@/lib/useWeatherManifest";
@@ -35,7 +36,7 @@ export function WeatherGlobe() {
   const [shownStyle, setShownStyle] = useState(globeStyle);
   const [units, setUnits] = useUnits();
   const [place, setPlace] = useState<Place | null>(null);
-  const [pointName, setPointName] = useState<{ place: Place; name: string } | null>(null);
+  const [pointName, setPointName] = useState<(PointName & { place: Place }) | null>(null);
   /** On phones: whether the forecast sheet is pulled up. */
   const [sheetExpanded, setSheetExpanded] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
@@ -96,12 +97,12 @@ export function WeatherGlobe() {
 
   const pickPoint = async (point: Place) => {
     showPlace(point);
-    // The country map is only downloaded once someone clicks the globe.
-    const country = await import("@/lib/country").then(
-      ({ countryAt }) => countryAt(point.lat, point.lon, language) ?? texts.openWater,
-      () => texts.selectedPoint,
+    // The city list and the country map are only downloaded once someone clicks the globe.
+    const pointName = await import("@/lib/pointName").then(
+      ({ namePoint }) => namePoint(point.lat, point.lon, language, texts),
+      (): PointName => ({ name: texts.selectedPoint }),
     );
-    setPointName({ place: point, name: country });
+    setPointName({ ...pointName, place: point });
   };
 
   const closePlace = () => {
@@ -121,7 +122,8 @@ export function WeatherGlobe() {
   const sheet = !place ? "closed" : sheetExpanded ? "full" : "peek";
 
   const coordinates = place && formatCoordinates(place.lat, place.lon, language);
-  const title = place?.name ?? (pointName?.place === place ? pointName?.name : undefined);
+  const picked = pointName?.place === place ? pointName : null;
+  const title = place?.name ?? picked?.name;
 
   return (
     <main
@@ -209,7 +211,7 @@ export function WeatherGlobe() {
         <ForecastPanel
           place={place}
           title={title ?? coordinates}
-          detail={place.detail || (title ? coordinates : "")}
+          detail={place.detail || picked?.detail || (title ? coordinates : "")}
           units={units}
           onUnitsChange={setUnits}
           onClose={closePlace}

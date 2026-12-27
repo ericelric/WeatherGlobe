@@ -42,6 +42,15 @@ export function EnglishPrivacy() {
         </p>
       </Section>
 
+      <Section title="Names of places on the globe">
+        <p>
+          When you click the globe, your browser finds the nearest city itself, in a list that comes with the site.
+          The list is based on <ExternalLink href="https://www.geonames.org/">GeoNames</ExternalLink>, shortened and
+          licensed under{" "}
+          <ExternalLink href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</ExternalLink>.
+        </p>
+      </Section>
+
       <Section title="Language">
         <p>
           The site reads your browser’s language setting to show English or German. It doesn’t store it.
