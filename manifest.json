@@ -1,0 +1,62 @@
+{
+  "modelRun": "2027-01-02T06:00:00.000Z",
+  "updatedAt": "2027-01-02T11:27:10.961Z",
+  "steps": [
+    {
+      "time": "2027-01-02T09:00:00.000Z",
+      "clouds": "clouds-2027-01-02T09.png",
+      "wind": "wind-2027-01-02T09.bin",
+      "temperature": "temperature-2027-01-02T09.png",
+      "precipitation": "precipitation-2027-01-02T09.png"
+    },
+    {
+      "time": "2027-01-02T12:00:00.000Z",
+      "clouds": "clouds-2027-01-02T12.png",
+      "wind": "wind-2027-01-02T12.bin",
+      "temperature": "temperature-2027-01-02T12.png",
+      "precipitation": "precipitation-2027-01-02T12.png"
+    },
+    {
+      "time": "2027-01-02T15:00:00.000Z",
+      "clouds": "clouds-2027-01-02T15.png",
+      "wind": "wind-2027-01-02T15.bin",
+      "temperature": "temperature-2027-01-02T15.png",
+      "precipitation": "precipitation-2027-01-02T15.png"
+    },
+    {
+      "time": "2027-01-02T18:00:00.000Z",
+      "clouds": "clouds-2027-01-02T18.png",
+      "wind": "wind-2027-01-02T18.bin",
+      "temperature": "temperature-2027-01-02T18.png",
+      "precipitation": "precipitation-2027-01-02T18.png"
+    },
+    {
+      "time": "2027-01-02T21:00:00.000Z",
+      "clouds": "clouds-2027-01-02T21.png",
+      "wind": "wind-2027-01-02T21.bin",
+      "temperature": "temperature-2027-01-02T21.png",
+      "precipitation": "precipitation-2027-01-02T21.png"
+    },
+    {
+      "time": "2027-01-03T00:00:00.000Z",
+      "clouds": "clouds-2027-01-03T00.png",
+      "wind": "wind-2027-01-03T00.bin",
+      "temperature": "temperature-2027-01-03T00.png",
+      "precipitation": "precipitation-2027-01-03T00.png"
+    },
+    {
+      "time": "2027-01-03T03:00:00.000Z",
+      "clouds": "clouds-2027-01-03T03.png",
+      "wind": "wind-2027-01-03T03.bin",
+      "temperature": "temperature-2027-01-03T03.png",
+      "precipitation": "precipitation-2027-01-03T03.png"
+    },
+    {
+      "time": "2027-01-03T06:00:00.000Z",
+      "clouds": "clouds-2027-01-03T06.png",
+      "wind": "wind-2027-01-03T06.bin",
+      "temperature": "temperature-2027-01-03T06.png",
+      "precipitation": "precipitation-2027-01-03T06.png"
+    }
+  ]
+}
